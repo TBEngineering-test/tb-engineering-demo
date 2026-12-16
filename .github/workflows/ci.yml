@@ -1,0 +1,42 @@
+# Checks obrigatórios de main (ruleset): "testes" e "caem-na-base". Sem segredos, sem ações de terceiros, token só de leitura.
+# O candidato é o commit EXATO do PR (head.sha), não o merge commit sintético; a lógica vem da BASE (.github/prova.js da base).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  CANDIDATO: ${{ github.event.pull_request.head.sha || github.sha }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+  REF_CANDIDATO: ${{ github.event.pull_request.number && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+  REF_BASE: ${{ github.event.pull_request.base.ref && format('refs/heads/{0}', github.event.pull_request.base.ref) || github.ref }}
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: prova
+        run: |
+          set -euo pipefail
+          node --version
+          git init -q w && cd w
+          git fetch -q --no-tags "https://github.com/$GITHUB_REPOSITORY" "+$REF_BASE:refs/x/base" "+$REF_CANDIDATO:refs/x/candidato"
+          git checkout -q --detach "$CANDIDATO"
+          git show "$BASE_SHA:.github/prova.js" > "$RUNNER_TEMP/prova.js"
+          node "$RUNNER_TEMP/prova.js" testes "$CANDIDATO"
+  caem-na-base:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: prova
+        run: |
+          set -euo pipefail
+          node --version
+          git init -q w && cd w
+          git fetch -q --no-tags "https://github.com/$GITHUB_REPOSITORY" "+$REF_BASE:refs/x/base" "+$REF_CANDIDATO:refs/x/candidato"
+          git checkout -q --detach "$CANDIDATO"
+          git show "$BASE_SHA:.github/prova.js" > "$RUNNER_TEMP/prova.js"
+          node "$RUNNER_TEMP/prova.js" caem-na-base "$BASE_SHA" "$CANDIDATO"
