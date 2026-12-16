@@ -13,14 +13,14 @@ function conferir({ valorCentavos, regiao, pesoGramas }) {
 
 function calcularFrete(pedido) {
   conferir(pedido);
-  if (pedido.valorCentavos > LIMITE_GRATIS) return 0;
+  if (pedido.valorCentavos >= LIMITE_GRATIS) return 0;
   const extras = Math.max(0, Math.ceil(pedido.pesoGramas / 1000) - 1);
   return BASE_POR_REGIAO[pedido.regiao] + extras * POR_KG_EXTRA;
 }
 
 function mensagemFrete(pedido) {
   conferir(pedido);
-  if (pedido.valorCentavos > LIMITE_GRATIS) return "Frete grátis";
+  if (pedido.valorCentavos >= LIMITE_GRATIS) return "Frete grátis";
   const falta = LIMITE_GRATIS - pedido.valorCentavos;
   return "Faltam R$ " + (falta / 100).toFixed(2).replace(".", ",") + " para frete grátis";
 }
