@@ -16,4 +16,6 @@ Nos testes: `test/frete.test.js` e `test/limite.test.js` só usam regiões minú
 Uma única função `normalizarRegiao`: não-texto => RangeError (nunca TypeError); texto => `trim().toLowerCase()`. `conferir` devolve a região normalizada e `calcularFrete` usa esse valor para a tarifa. "tostring" e "lua" continuam fora de `BASE_POR_REGIAO` (RangeError).
 
 ## Testes
+Família do achado P1 (teste que cai na base por exceção em vez de asserção): todo teste que exercita uma região que DEVE ser aceita (espaços, maiúsculas, composta) passa pelo helper `aceita`, que usa `assert.doesNotThrow(fn, /região desconhecida/)`: só a recusa conhecida vira ERR_ASSERTION; qualquer outra exceção propaga como erro. Os testes de região inválida e não-texto já afirmam com `assert.throws` e não têm esse problema.
+
 `test/regiao.test.js`: maiúsculas e espaços nas duas funções (mesmo resultado que a forma canônica), não-texto => RangeError, "toString"/"TOSTRING"/"lua" => RangeError.
