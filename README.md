@@ -5,3 +5,4 @@ engenharia: o autor não promove código; só a autoridade aprova e mescla, no c
 independente. Nada aqui é produto, dado real ou credencial.
 
 `node --test` roda os testes (sem dependências). O procedimento está em `AGENTS.md`.
+teste
