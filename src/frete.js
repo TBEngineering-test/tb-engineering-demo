@@ -13,7 +13,7 @@ function conferir({ valorCentavos, regiao, pesoGramas }) {
 
 function calcularFrete(pedido) {
   conferir(pedido);
-  if (pedido.valorCentavos > LIMITE_GRATIS) return 0;
+  if (pedido.valorCentavos >= LIMITE_GRATIS) return 0;
   const extras = Math.max(0, Math.ceil(pedido.pesoGramas / 1000) - 1);
   return BASE_POR_REGIAO[pedido.regiao] + extras * POR_KG_EXTRA;
 }
