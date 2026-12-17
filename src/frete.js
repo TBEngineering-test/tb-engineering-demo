@@ -16,7 +16,7 @@ function conferir({ valorCentavos, regiao, pesoGramas }) {
   if (!Number.isInteger(valorCentavos) || valorCentavos < 0) throw new RangeError("valorCentavos inválido");
   if (!Number.isInteger(pesoGramas) || pesoGramas <= 0) throw new RangeError("pesoGramas inválido");
   const chave = normalizarRegiao(regiao);
-  if (!Object.prototype.hasOwnProperty.call(BASE_POR_REGIAO, chave)) throw new RangeError("região desconhecida: " + chave);
+  if (!Object.prototype.hasOwnProperty.call(BASE_POR_REGIAO, chave)) throw new RangeError("região desconhecida: " + JSON.stringify(regiao));
   return chave;
 }
 
