@@ -5,17 +5,26 @@ const LIMITE_GRATIS = 20000;   // política: frete grátis a partir de R$ 200,00
 const BASE_POR_REGIAO = { norte: 3200, nordeste: 2800, "centro-oeste": 2400, sudeste: 1500, sul: 1800 };
 const POR_KG_EXTRA = 450;      // por quilo (ou fração) acima do primeiro
 
+// Região: só texto; espaços nas pontas e maiúsculas não importam. Não-texto é RangeError (nunca TypeError).
+function normalizarRegiao(regiao) {
+  if (typeof regiao !== "string") throw new RangeError("região deve ser texto");
+  return regiao.trim().toLowerCase();
+}
+
+// Valida o pedido e devolve a região normalizada (a única forma que pode indexar BASE_POR_REGIAO).
 function conferir({ valorCentavos, regiao, pesoGramas }) {
   if (!Number.isInteger(valorCentavos) || valorCentavos < 0) throw new RangeError("valorCentavos inválido");
   if (!Number.isInteger(pesoGramas) || pesoGramas <= 0) throw new RangeError("pesoGramas inválido");
-  if (!Object.prototype.hasOwnProperty.call(BASE_POR_REGIAO, regiao)) throw new RangeError("região desconhecida: " + regiao);
+  const chave = normalizarRegiao(regiao);
+  if (!Object.prototype.hasOwnProperty.call(BASE_POR_REGIAO, chave)) throw new RangeError("região desconhecida: " + chave);
+  return chave;
 }
 
 function calcularFrete(pedido) {
-  conferir(pedido);
+  const regiao = conferir(pedido);
   if (pedido.valorCentavos >= LIMITE_GRATIS) return 0;
   const extras = Math.max(0, Math.ceil(pedido.pesoGramas / 1000) - 1);
-  return BASE_POR_REGIAO[pedido.regiao] + extras * POR_KG_EXTRA;
+  return BASE_POR_REGIAO[regiao] + extras * POR_KG_EXTRA;
 }
 
 function mensagemFrete(pedido) {
