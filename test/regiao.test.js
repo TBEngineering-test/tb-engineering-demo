@@ -45,6 +45,18 @@ test("região que não é texto é RangeError, nunca TypeError", () => {
   }
 });
 
+test("a mensagem de região desconhecida mostra o valor recebido, não o normalizado", () => {
+  for (const regiao of [" LUA ", "lua", "toString", "TOSTRING", "", "   "]) {
+    for (const fn of [calcularFrete, mensagemFrete]) {
+      assert.throws(
+        () => fn({ ...base, regiao }),
+        { name: "RangeError", message: "região desconhecida: " + JSON.stringify(regiao) },
+        JSON.stringify(regiao),
+      );
+    }
+  }
+});
+
 test("toString, TOSTRING e lua continuam RangeError", () => {
   for (const regiao of ["toString", "TOSTRING", " toString ", "lua", "", "   "]) {
     for (const fn of [calcularFrete, mensagemFrete]) {
